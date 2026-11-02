@@ -40,7 +40,7 @@ applications; it does not deploy the Nix-defined stack.
 | --- | --- |
 | Development | GitLab, registry, regular and Nix-cache runners, ArgoCD, Keel, Reloader |
 | Storage | PostgreSQL, MinIO, shared media PVCs |
-| Media | Jellyfin, Sonarr, Radarr, Sportarr, Prowlarr, Bazarr, Jellyseerr/Seerr, qBittorrent, NZBGet, RomM |
+| Media | Jellyfin, Sonarr, Radarr, Sportarr, Prowlarr, Bazarr, Jellyseerr/Seerr, qBittorrent, NZBGet, RomM, Questarr (unpublished by default) |
 | Monitoring | Prometheus, Grafana, Alertmanager, Loki, Alloy, Uptime Kuma, hardware/storage/version exporters |
 | Daily use | Matrix/Element, Homarr, Glance, SearXNG, ezBookkeeping, SparkyFitness, blog, camera, research KB viewer |
 | Platform | MetalLB, Pi-hole, cert-manager, Intel GPU plugins, Attic, ncps, Squid |
@@ -81,6 +81,7 @@ updates dependencies; it does not deploy a host.
 | Architecture, app inventory and network paths | [Project map](docs/project-context.md) |
 | SSH, secrets, installation, deployment, cleanup and data safety | [Operations](docs/operations.md) |
 | Change a workload, run checks, understand CI | [Development](docs/development.md) |
+| Bootstrap Questarr and review the shared-media handoff | [Questarr operations](docs/operations.md#questarr) |
 | Operate GitLab/Redis, protect their data, authorize MCP | [GitLab and Redis](docs/operations.md#gitlab-and-redis) |
 | Back up Grafana or Kuma manually | [Monitoring backups](docs/monitoring-storage-backups.md) |
 | Understand unresolved source limitations | [Known issues](docs/housekeeping-audit.md) |

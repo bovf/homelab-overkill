@@ -60,7 +60,7 @@ these directories. Each namespace's `default.nix` lists its app imports.
 | [knowledgebase](../workloads/namespace/knowledgebase/default.nix) | MS Researcher KB viewer |
 | [kube-system](../workloads/namespace/kube-system/default.nix) | CoreDNS, Traefik, Node Feature Discovery |
 | [matrix](../workloads/namespace/matrix/default.nix) | Synapse, Element, synapse-admin |
-| [media](../workloads/namespace/media/default.nix) | Bazarr, Jellyfin, Jellyseerr/Seerr (`jellyseer/`), Prowlarr, qBittorrent, Radarr, Sonarr, NZBGet, RomM, Sportarr |
+| [media](../workloads/namespace/media/default.nix) | Bazarr, Jellyfin, Jellyseerr/Seerr (`jellyseer/`), Prowlarr, qBittorrent, Radarr, Sonarr, NZBGet, RomM, Questarr, Sportarr |
 | [monitoring](../workloads/namespace/monitoring/default.nix) | kube-prometheus-stack, dashboards, Loki, Alloy, renderer, GPU/PVC exporters, version-checker, Nova, Kuma, speedtest-tracker |
 | [proxy](../workloads/namespace/proxy/default.nix) | Attic, ncps, Squid |
 | [surveillance](../workloads/namespace/surveillance/default.nix) | go2rtc |
@@ -126,6 +126,12 @@ separate hourly labeled-ConfigMap aggregation path for CI-managed services.
 - Media apps share `media-pvc`. Jellyfin uses the Intel device plugin and host
   graphics libraries. qBittorrent shares Gluetun's VPN network namespace and
   synchronizes ProtonVPN's forwarded port.
+- [Questarr](../workloads/namespace/media/apps/questarr/default.nix) has dedicated
+  SQLite appdata and read/write access to the whole shared media claim at
+  `/downloads`. Its `publish` flag defaults to false and jointly gates LAN and
+  public publication; the workload and internal health monitor remain declared.
+  Glance has one Home → Media → Library bookmark, not an API widget. See
+  [restricted setup and RomM handoff](operations.md#questarr).
 - [Attic](../workloads/namespace/proxy/apps/attic-cache/default.nix) hosts the public
   `badwater` Nix cache. It runs the Nix-packaged binary with a read-only host
   store mount; ncps separately proxies cache.nixos.org. Attic's app-owned

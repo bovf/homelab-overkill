@@ -242,6 +242,100 @@ Authorize the client in the browser with the `mcp` scope; no legacy experiment
 flags, separate MCP proxy, or new public port is required. GitLab's public route
 does not use Pangolin SSO. See [GitLab MCP](https://docs.gitlab.com/user/model_context_protocol/mcp_server/).
 
+## Questarr
+
+Sources: [options/imports](../workloads/namespace/media/apps/questarr/default.nix),
+[workload and storage](../workloads/namespace/media/apps/questarr/helm.nix),
+[public route](../workloads/namespace/media/apps/questarr/pangolin-blueprint.nix),
+[selected credentials](../workloads/namespace/media/apps/questarr/secret.nix).
+These are configuration declarations, not evidence of deployment or safe imports.
+
+### Restricted setup and publication
+
+`workloads.questarr.publish` defaults to `false`: no Questarr LAN ingress,
+MetalLB address/DNS record, tunnel external IP or enabled public resource is
+published. The ClusterIP Service still exists on port 8106 (container port 5000);
+**ClusterIP is not isolation from other cluster workloads.** Use separately
+authorized, operator-controlled restricted access for native administrator setup.
+Create the administrator before ordinary exposure, then verify subsequent setup
+is rejected. Native login must protect both eventual LAN and public routes;
+public Pangolin SSO is additional protection, with no bypass rules.
+
+`workloads.questarr.trustProxy` defaults to the string `"false"`. `APP_URL` and
+`ALLOWED_ORIGINS` use the SOPS domain with HTTPS, but that does not establish
+correct forwarded headers. Before publication, identify actual proxy peers,
+verify HTTPS forwarding, spoofed-header rejection, secure cookies, protected APIs
+and authenticated Socket.IO on both routes; only then configure narrow trusted
+peers. The public WireGuard target goes directly to the HTTP backend and does
+not inherit LAN Traefik middleware. Do not fabricate HTTPS headers for plaintext
+clients. Confirm the candidate LAN IP `192.168.2.54` and Service port 8106 are
+available before enabling publication.
+
+The stock entrypoint is configured to start as root with only CHOWN/SETUID/SETGID
+capabilities and drop to UID/GID 1000. Verify that drop and appdata/shared-file
+access at rollout; do not fix permissions by recursively changing shared media
+ownership. One replica with `Recreate` uses a dedicated 5 GiB local-path RWO
+claim at `/app/data`, with SQLite at `/app/data/sqlite.db`. Confirm actual
+local-path placement and retain both this claim and `media-pvc`.
+
+### Credentials and existing integrations
+
+The selected SOPS inputs are `media/questarr/jwt_secret`,
+`media/questarr/igdb/client_id`, `media/questarr/igdb/client_secret`, plus
+`pangolin/resources/questarr/domain`. Maintain them through the existing
+[manual Bitwarden/SOPS workflow](#secrets); do not replace operator-provisioned
+ciphertext as part of app setup. Presence of keys does not prove their validity.
+`CREDENTIALS_ENCRYPTION_KEY`, `NEXUSMODS_API_KEY` and `STEAM_API_KEY` are deliberately
+not injected; do not add optional keys without reviewing logging exposure.
+
+Integration credentials and settings are application-managed state, not additional
+Nix-provisioned connections. Configure the existing services in Questarr:
+
+- Prowlarr: `http://prowlarr.media.svc.cluster.local:9696`. Plain HTTP requires
+  the supported `allowInsecureLan` opt-in; do not assume HTTP is accepted by default.
+- qBittorrent: `http://qbittorrent.media.svc.cluster.local:8080`.
+- NZBGet: `http://nzbget.media.svc.cluster.local:6789`.
+
+No fork or native RomM connector is declared. Keep post-processing, overwrite
+and source deletion **disabled initially**, and verify those application settings
+before testing a handoff.
+
+### Shared paths and RomM handoff
+
+The whole existing `media-pvc` is mounted read/write at `/downloads`, without a
+`subPath`. Questarr can therefore change other consumers' files: this is an
+accepted shared-storage trust boundary, not a private downloads volume.
+
+These are aliases of the same existing directory, not a migration:
+
+| View | N64 directory |
+| --- | --- |
+| Engineer host | `<actual local-path PV directory>/roms/n64` |
+| `media-pvc` relative path | `roms/n64` |
+| RomM container | `/romm/library/roms/n64` |
+| Questarr container | `/downloads/roms/n64` |
+
+Resolve the actual bound PV directory; do not guess its generated host path or
+create a host `romm/library` directory. **Questarr's reviewed automatic import
+computes `N64`, not the existing lowercase `n64`.** Do not point automatic import
+at the library and assume that mismatch is mapped away.
+
+Use a reviewed manual handoff, or an ordinary staging directory on the same PVC
+such as `/downloads/questarr-staging`, followed by reviewed placement into the
+existing lowercase tree. This needs no new PVC, symlink, postprocessor or consumer
+migration. Before real imports, separately authorize disposable synthetic tests
+of computed and final destinations, collision behavior and source preservation.
+Serialize reviewed handoffs to avoid cross-download collisions; keep source
+deletion off and do not treat a successful download as proof of safe placement.
+
+Glance's bookmark does not imply reachability while unpublished. Kuma uses
+`http://questarr.media.svc.cluster.local:8106/api/health`, accepting only 200,
+independently of publication; its versioned bootstrap Job reconciles the monitor.
+Startup, readiness and liveness probes also use `/api/health`, not the
+IGDB-dependent `/api/ready`. A health 200 proves neither authentication,
+integration correctness nor import safety. See [data and recovery](#data-and-recovery)
+before upgrading or reverting Questarr.
+
 ## Store maintenance
 
 ```bash
@@ -276,6 +370,7 @@ verify an isolated restore—not merely that an archive can be listed.
 | MinIO and GitLab | Objects/buckets, Git repositories, configuration and keys; GitLab depends on SQL, S3 and Redis |
 | GitLab Redis | Full multi-part AOF directory/manifest and authentication Secret; see [backup and recovery](#backup-and-recovery) |
 | Application/media PVCs | Local-path contents and app keys; requested PVC size is not a disk quota or a backup |
+| Questarr | Consistent complete `/app/data`, SQLite/journal state and generated encryption material, plus shared-media files; see [Questarr](#questarr) |
 | Pangolin | `/var/lib/pangolin`, organization/site identities, API and WG credentials, ACME state |
 | Grafana/Kuma | SQLite/data plus keys; see [manual monitoring backups](monitoring-storage-backups.md) |
 | Agents and research KB | Mutable `.hermes` profiles/OAuth, campaign state, authoritative KB/Git repository |
@@ -285,6 +380,15 @@ Grafana declares a 10 GiB Helm-owned PVC with `Recreate`; Kuma declares its exis
 2 GiB PVC with `Recreate`. **Enabling persistence does not copy an older Grafana
 `emptyDir`.** Check actual storage before replacing a legacy pod. Homarr board
 JSON snapshots are not automatically imported by the Nix configuration.
+
+Questarr appdata and its backups are credential-bearing: integration settings
+and generated encryption material live there, and not all settings should be
+assumed encrypted. Preserve a consistent complete copy, not just `sqlite.db`.
+For Questarr recovery, disable publication and pause writers as needed while
+retaining both claims. Restore compatible pre-change appdata and image together;
+a NixOS rollback does not reverse SQLite migrations. No automatic Questarr backup
+or tested restore is established by these declarations. Do not delete PVCs or
+clean shared media as a recovery shortcut.
 
 For rollback after a database migration: stop writers, preserve evidence, and
 restore compatible pre-upgrade data/files/keys before starting the old image.
