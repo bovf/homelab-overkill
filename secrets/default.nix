@@ -19,6 +19,7 @@
     secrets."pangolin/resources/qbittorrent/domain" = {};
     secrets."pangolin/resources/nzbget/domain" = {};
     secrets."pangolin/resources/romm/domain" = {};
+    secrets."pangolin/resources/questarr/domain" = {};
     secrets."pangolin/resources/grafana/domain" = {};
     secrets."pangolin/resources/prometheus/domain" = {};
     secrets."pangolin/resources/alertmanager/domain" = {};
@@ -91,6 +92,9 @@
     secrets."media/bazarr/opensubtitles_password" = {};
     secrets."media/jellyseerr/api_key" = {};
     secrets."media/jellyfin/admin_password" = {};
+    secrets."media/questarr/jwt_secret" = {};
+    secrets."media/questarr/igdb/client_id" = {};
+    secrets."media/questarr/igdb/client_secret" = {};
     secrets."media/romm/auth_secret" = {};
     secrets."media/romm/metadata/screenscraper/username" = {};
     secrets."media/romm/metadata/screenscraper/password" = {};

@@ -11,6 +11,7 @@
     ./apps/sonarr
     ./apps/nzbget
     ./apps/romm
+    ./apps/questarr
     ./apps/sportarr
 
     # Import namespace specific definitions
