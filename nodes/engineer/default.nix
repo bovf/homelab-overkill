@@ -49,6 +49,12 @@ with lib; {
   workloads.enable = true;
   infrastructure.enable = true;
 
+  # Native administrator bootstrap completed; restrict trusted proxy sources.
+  workloads.questarr = {
+    publish = true;
+    trustProxy = "10.42.0.0/24,100.89.128.1/32";
+  };
+
   # Saxton Hale — Matrix-connected media operator with read-only cluster access.
   services.hale = {
     enable = true;

@@ -252,24 +252,30 @@ These are configuration declarations, not evidence of deployment or safe imports
 
 ### Restricted setup and publication
 
-`workloads.questarr.publish` defaults to `false`: no Questarr LAN ingress,
-MetalLB address/DNS record, tunnel external IP or enabled public resource is
-published. The ClusterIP Service still exists on port 8106 (container port 5000);
+The Questarr module defaults `workloads.questarr.publish` to `false` for first-run
+bootstrap. Engineer explicitly enables it after native-account setup, publishing
+LAN ingress, MetalLB/DNS and the SSO-protected public resource. To return to the
+unpublished configuration, set the option to `false` and deploy. The internal
+ClusterIP Service remains on port 8106 (container port 5000);
 **ClusterIP is not isolation from other cluster workloads.** Use separately
 authorized, operator-controlled restricted access for native administrator setup.
 Create the administrator before ordinary exposure, then verify subsequent setup
 is rejected. Native login must protect both eventual LAN and public routes;
 public Pangolin SSO is additional protection, with no bypass rules.
 
-`workloads.questarr.trustProxy` defaults to the string `"false"`. `APP_URL` and
-`ALLOWED_ORIGINS` use the SOPS domain with HTTPS, but that does not establish
-correct forwarded headers. Before publication, identify actual proxy peers,
-verify HTTPS forwarding, spoofed-header rejection, secure cookies, protected APIs
-and authenticated Socket.IO on both routes; only then configure narrow trusted
-peers. The public WireGuard target goes directly to the HTTP backend and does
-not inherit LAN Traefik middleware. Do not fabricate HTTPS headers for plaintext
-clients. Confirm the candidate LAN IP `192.168.2.54` and Service port 8106 are
-available before enabling publication.
+`workloads.questarr.trustProxy` defaults to the string `"false"`. Engineer trusts
+its verified pod subnet (`10.42.0.0/24`) and edge peer (`100.89.128.1/32`), while the
+[app ingress policy](../workloads/namespace/media/apps/questarr/networking.nix)
+limits port 5000 to Traefik, Kuma and that edge. The external-IP Service uses
+`externalTrafficPolicy: Local`; a Questarr-only NAT exception preserves the edge
+identity before the shared WG masquerade rule. Other WG services are unchanged.
+
+`APP_URL` and `ALLOWED_ORIGINS` use the SOPS domain with HTTPS. The public WG path
+still reaches the HTTP backend directly, not LAN Traefik. Check forwarding,
+secure cookies, protected APIs and authenticated Socket.IO on both routes after
+proxy/network changes; never fabricate HTTPS for plaintext clients or expand
+proxy trust without checking ingress restrictions. LAN IP is `192.168.2.54` and
+the WG Service port is 8106.
 
 The stock entrypoint is configured to start as root with only CHOWN/SETUID/SETGID
 capabilities and drop to UID/GID 1000. Verify that drop and appdata/shared-file

@@ -7,21 +7,21 @@
   domain = config.sops.placeholder."pangolin/resources/questarr/domain";
   # Do not force HTTPS forwarding for plaintext clients. Publication requires
   # separately verified proxy trust, secure cookies and authenticated Socket.IO.
-  externalIPs = lib.optionalString cfg.publish "        externalIPs:\n          - \"100.89.128.16\"\n";
+  externalIPs = lib.optionalString cfg.publish "        externalIPs:\n          - \"100.89.128.16\"\n        externalTrafficPolicy: Local\n";
   ingress = lib.optionalString cfg.publish (lib.concatMapStrings (line: "    ${line}\n") (lib.splitString "\n" ''
-            ingress:
-              main:
-                className: traefik
-                annotations:
-                  traefik.ingress.kubernetes.io/router.entrypoints: websecure
-                hosts:
-                  - host: ${domain}
-                    paths:
-                      - path: /
-                        pathType: Prefix
-                        service:
-                          identifier: main
-                          port: 8106
+    ingress:
+      main:
+        className: traefik
+        annotations:
+          traefik.ingress.kubernetes.io/router.entrypoints: websecure
+        hosts:
+          - host: ${domain}
+            paths:
+              - path: /
+                pathType: Prefix
+                service:
+                  identifier: main
+                  port: 8106
   ''));
 in {
   sops.templates."helm/questarr.yaml" = {

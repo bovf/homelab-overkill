@@ -40,7 +40,7 @@ applications; it does not deploy the Nix-defined stack.
 | --- | --- |
 | Development | GitLab, registry, regular and Nix-cache runners, ArgoCD, Keel, Reloader |
 | Storage | PostgreSQL, MinIO, shared media PVCs |
-| Media | Jellyfin, Sonarr, Radarr, Sportarr, Prowlarr, Bazarr, Jellyseerr/Seerr, qBittorrent, NZBGet, RomM, Questarr (unpublished by default) |
+| Media | Jellyfin, Sonarr, Radarr, Sportarr, Prowlarr, Bazarr, Jellyseerr/Seerr, qBittorrent, NZBGet, RomM, Questarr |
 | Monitoring | Prometheus, Grafana, Alertmanager, Loki, Alloy, Uptime Kuma, hardware/storage/version exporters |
 | Daily use | Matrix/Element, Homarr, Glance, SearXNG, ezBookkeeping, SparkyFitness, blog, camera, research KB viewer |
 | Platform | MetalLB, Pi-hole, cert-manager, Intel GPU plugins, Attic, ncps, Squid |

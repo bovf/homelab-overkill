@@ -1,6 +1,7 @@
 {lib, ...}: {
   imports = [
     ./helm.nix
+    ./networking.nix
     ./secret.nix
     ./pangolin-blueprint.nix
     ./local-dns.nix

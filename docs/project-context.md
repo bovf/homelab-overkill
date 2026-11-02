@@ -128,8 +128,9 @@ separate hourly labeled-ConfigMap aggregation path for CI-managed services.
   synchronizes ProtonVPN's forwarded port.
 - [Questarr](../workloads/namespace/media/apps/questarr/default.nix) has dedicated
   SQLite appdata and read/write access to the whole shared media claim at
-  `/downloads`. Its `publish` flag defaults to false and jointly gates LAN and
-  public publication; the workload and internal health monitor remain declared.
+  `/downloads`. Its module-level `publish` default is false for bootstrap;
+  Engineer enables LAN/public publication after native-account setup. An app-only
+  ingress policy admits Traefik, Kuma and the source-preserved WireGuard edge.
   Glance has one Home → Media → Library bookmark, not an API widget. See
   [restricted setup and RomM handoff](operations.md#questarr).
 - [Attic](../workloads/namespace/proxy/apps/attic-cache/default.nix) hosts the public
