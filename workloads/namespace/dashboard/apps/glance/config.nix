@@ -355,6 +355,9 @@ in {
                                 - title: RomM
                                   url: https://${config.sops.placeholder."pangolin/resources/romm/domain"}
                                   icon: sh:romm
+                                - title: Questarr
+                                  url: https://${config.sops.placeholder."pangolin/resources/questarr/domain"}
+                                  icon: mdi:controller-classic
                             - title: Stack
                               links:
                                 - title: Sonarr
