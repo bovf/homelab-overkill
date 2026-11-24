@@ -28,7 +28,7 @@
                   image!="rancher/mirrored-library-traefik",
                   # K3s owns the local-path provisioner image too.
                   image!="rancher/local-path-provisioner",
-                  # MetalLB 0.16.1 (current chart) pins FRR 10.6.1.
+                  # FRR follows the MetalLB chart; do not upgrade it independently.
                   image!="quay.io/frrouting/frr",
                   image!="quay.io/prometheus-operator/prometheus-config-reloader",
                   image!="quay.io/prometheus-operator/prometheus-operator",
