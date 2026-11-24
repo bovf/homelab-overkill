@@ -9,7 +9,7 @@
       spec:
         repo: https://argoproj.github.io/argo-helm
         chart: argo-cd
-        version: "10.3.0"
+        version: "10.18.3"
         targetNamespace: cicd
         createNamespace: false
         valuesContent: |
@@ -20,7 +20,7 @@
               # single-node networking behavior during the upgrade.
               create: false
             image:
-              tag: v3.5.6@sha256:8e5cc5bb008df8a09dba439462e58c94c55b7735888d3ebde0c25fc05e4e5335
+              tag: v3.6.2@sha256:bbcc3b6e79c5963439bdc5170f6e20a52365b41878133fac5ce8d6810d2641dc
 
           configs:
             params:
@@ -53,7 +53,7 @@
           controller:
             replicas: 1
             image:
-              tag: v3.5.6@sha256:8e5cc5bb008df8a09dba439462e58c94c55b7735888d3ebde0c25fc05e4e5335
+              tag: v3.6.2@sha256:bbcc3b6e79c5963439bdc5170f6e20a52365b41878133fac5ce8d6810d2641dc
             extraArgs:
               - --repo-server-timeout-seconds=180
             resources:
