@@ -320,6 +320,9 @@ in {
                             - title: Blog
                               url: https://${config.sops.placeholder."pangolin/resources/whoami/domain"}
                               icon: auto-invert /assets/icons/blog.svg
+                            - title: Sporthistory
+                              url: https://sporthistory.dobryops.com
+                              icon: mdi:trophy-outline
                             - title: SparkyFitness
                               url: https://${config.sops.placeholder."pangolin/resources/sparkyfitness/domain"}
                               icon: mdi:dumbbell
