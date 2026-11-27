@@ -13,6 +13,9 @@
       targetNamespace = "intel-device-plugins";
       createNamespace = false;
       valuesContent = ''
+        # The 0.37.1 chart predates the 0.37.2 plugin images.
+        image:
+          tag: "0.37.2"
         sharedDevNum: 2
       '';
     };
