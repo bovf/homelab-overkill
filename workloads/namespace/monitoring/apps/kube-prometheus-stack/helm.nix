@@ -54,8 +54,8 @@
                 - ${config.sops.placeholder."pangolin/resources/alertmanager/domain"}
             alertmanagerSpec:
               image:
-                tag: v0.34.2
-                sha: 39d8bb3966c694a124428a3a88fbcffd40bd069129ecd47c059f8a3f17c55f3b
+                tag: v0.35.1
+                sha: 03d4e362b9948eee910802ddac55f9175b320862a2de1fdef5206c3213875a09
               # Makes the "View in Alertmanager" link in emails public.
               externalUrl: "https://${config.sops.placeholder."pangolin/resources/alertmanager/domain"}"
             config:
@@ -97,8 +97,8 @@
                 - ${config.sops.placeholder."pangolin/resources/prometheus/domain"}
             prometheusSpec:
               image:
-                tag: v3.15.1
-                sha: fa3302279710be2f21a8301ec17a8b4f2301fd829bd113839b3b6b02b6f191a2
+                tag: v3.16.0
+                sha: 9332054523223e2ddc18d8101799d54a4a8d823b030c53216f063a6c117773cd
               # Makes Prometheus generate public absolute links behind Traefik/Pangolin.
               externalUrl: "https://${config.sops.placeholder."pangolin/resources/prometheus/domain"}"
               enableFeatures:
@@ -116,8 +116,8 @@
 
           prometheus-node-exporter:
             image:
-              tag: v1.12.1
-              digest: sha256:1b4e4438faca4dd7e001dd445d161a4a2091b0fededa84093b3a8dfeae1f1be0
+              tag: v1.13.1
+              digest: sha256:011e2d12c5bff759b90804bda642664775d7b4b127bf5148539bb82d3f590bb7
               distroless: false
 
           grafana:
@@ -131,12 +131,12 @@
             deploymentStrategy:
               type: Recreate
             image:
-              tag: "13.3.0"
-              sha: 488984b716c0862639f91a698adbe2862677a5a07bad42da5f03f3030883b205
+              tag: "13.3.2"
+              sha: 81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
             sidecar:
               image:
-                tag: 2.14.1
-                sha: 092dbe0c335fba9af414a27630ca68f34df6185784fa847d9954187e69dbfdd7
+                tag: 2.14.3
+                sha: 52d311dcedd587421a236c4d6c621f05614c40a51386e955e0699dca97ec0880
             service:
               type: ClusterIP
               port: 32000

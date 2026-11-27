@@ -42,12 +42,12 @@ applications; it does not deploy the Nix-defined stack.
 | Storage | PostgreSQL, MinIO, shared media PVCs |
 | Media | Jellyfin, Sonarr, Radarr, Sportarr, Prowlarr, Bazarr, Jellyseerr/Seerr, qBittorrent, NZBGet, RomM, Questarr |
 | Monitoring | Prometheus, Grafana, Alertmanager, Loki, Alloy, Uptime Kuma, hardware/storage/version exporters |
-| Daily use | Matrix/Element, Homarr, Glance, SearXNG, ezBookkeeping, SparkyFitness, blog, camera, research KB viewer |
+| Daily use | Matrix/Element, Homarr, Glance, SearXNG, ezBookkeeping, SparkyFitness, blog, camera |
 | Platform | MetalLB, Pi-hole, cert-manager, Intel GPU plugins, Attic, ncps, Squid |
 
 These are declarations, not health claims. Public access is a separate flag from
 workload deployment and LAN access. **Hale is enabled; MS Researcher and KotH DM
-are disabled.** The research KB viewer remains independently configured.
+are disabled.** The separate KB viewer and publisher are also disabled; their repo PVC is retained.
 
 The [namespace inventory](docs/project-context.md#workloads) lists imported apps
 and links to their entrypoints. Workload files own image/chart versions;

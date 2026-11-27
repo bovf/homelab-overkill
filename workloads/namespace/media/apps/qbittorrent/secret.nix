@@ -20,6 +20,8 @@
               [BitTorrent]
               Session\AddTorrentStopped=false
               Session\DefaultSavePath=/downloads/downloads/
+              Session\Interface=tun0
+              Session\InterfaceName=tun0
               Session\Port=6881
               Session\QueueingSystemEnabled=true
               Session\SSL\Port=41258

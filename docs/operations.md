@@ -302,9 +302,9 @@ Nix-provisioned connections. Configure the existing services in Questarr:
 - qBittorrent: `http://qbittorrent.media.svc.cluster.local:8080`.
 - NZBGet: `http://nzbget.media.svc.cluster.local:6789`.
 
-No fork or native RomM connector is declared. Keep post-processing, overwrite
-and source deletion **disabled initially**, and verify those application settings
-before testing a handoff.
+Questarr offers optional [RomM folder mapping and API integration](https://github.com/Doezer/Questarr/blob/v1.6.0/docs/LIBRARY_IMPORT.md#romm-integration).
+Neither is configured by Nix. Leave automatic imports, RomM sync/rescans,
+overwrite and source deletion off until the handoff has been tested in staging.
 
 ### Shared paths and RomM handoff
 
@@ -322,9 +322,10 @@ These are aliases of the same existing directory, not a migration:
 | Questarr container | `/downloads/roms/n64` |
 
 Resolve the actual bound PV directory; do not guess its generated host path or
-create a host `romm/library` directory. **Questarr's reviewed automatic import
-computes `N64`, not the existing lowercase `n64`.** Do not point automatic import
-at the library and assume that mismatch is mapped away.
+create a host `romm/library` directory. RomM folder mapping is a separate
+application setting and does not require an API token. Don't assume it is on:
+verify that the generated path uses the existing lowercase `n64`, not `N64`,
+before ever pointing automatic import at the library.
 
 Use a reviewed manual handoff, or an ordinary staging directory on the same PVC
 such as `/downloads/questarr-staging`, followed by reviewed placement into the

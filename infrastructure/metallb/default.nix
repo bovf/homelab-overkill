@@ -18,7 +18,7 @@ with lib; {
 
     chartVersion = mkOption {
       type = types.str;
-      default = "0.16.1";
+      default = "0.16.2";
       description = "MetalLB helm chart version.";
     };
 

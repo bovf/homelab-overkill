@@ -73,7 +73,7 @@ def main():
     assert mobile.get("width") == "slim", "Mobile must remain slim"
     mobile_urls = {link["url"] for w in widgets(mobile) if w["type"] == "bookmarks"
                    for group in w["groups"] for link in group["links"]}
-    for key in ["ms_researcher_kb", "sparkyfitness", "romm"]:
+    for key in ["sparkyfitness", "romm"]:
         domain_key = evaluated["resources"][key]["domainKey"]
         assert "https://" + evaluated["placeholders"][domain_key] in mobile_urls, f"Missing Mobile shortcut: {key}"
     home = list(widgets(config["pages"][0]))
@@ -83,6 +83,10 @@ def main():
     ], "Media tabs missing or reordered"
     links = [link for w in home if w["type"] == "bookmarks"
              for group in w["groups"] for link in group["links"]]
+    kb = evaluated["resources"]["ms_researcher_kb"]
+    kb_url = "https://" + evaluated["placeholders"][kb["domainKey"]]
+    for urls in (mobile_urls, {link["url"] for link in links}):
+        assert (kb_url in urls) == kb["enabled"], "KB shortcut must match viewer state"
     # Glance itself and API/client-only resources are deliberately not launchers.
     excluded = {"glance", "cache", "matrix", "minio", "registry"}
     covered = 0

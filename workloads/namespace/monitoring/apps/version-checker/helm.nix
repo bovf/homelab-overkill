@@ -9,7 +9,7 @@
       spec:
         repo: https://charts.jetstack.io
         chart: version-checker
-        version: "v0.11.0"
+        version: "v0.12.0"
         targetNamespace: monitoring
         createNamespace: false
         valuesContent: |

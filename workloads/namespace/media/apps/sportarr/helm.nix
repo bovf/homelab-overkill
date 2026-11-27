@@ -22,7 +22,7 @@
                     # Pinned to digest (upstream publishes mutable stable/dev tags,
                     # so this keeps deploys reproducible).
                     # Bump by re-resolving with: docker buildx imagetools inspect sportarr/sportarr:4.1
-                    tag: "4.1@sha256:5747ba701adac29fdf3c5139e4a9437c4b9d4f61ce8cddfe7a8b8194bd8fc46a"
+                    tag: "4.1@sha256:8d6d301576b24be1b1ba889ec40c9e09fd3e5cba5c4a9729989c343918701dc8"
                   env:
                     TZ: "Europe/Helsinki"
                     PUID: "1000"
