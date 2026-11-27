@@ -57,7 +57,7 @@ these directories. Each namespace's `default.nix` lists its app imports.
 | [health](../workloads/namespace/health/default.nix) | SparkyFitness |
 | [homarr](../workloads/namespace/homarr/default.nix) | Homarr |
 | [intel-device-plugins](../workloads/namespace/intel-device-plugins/default.nix) | GPU plugin, operator |
-| [knowledgebase](../workloads/namespace/knowledgebase/default.nix) | MS Researcher KB viewer |
+| [knowledgebase](../workloads/namespace/knowledgebase/default.nix) | MS Researcher KB viewer (disabled) |
 | [kube-system](../workloads/namespace/kube-system/default.nix) | CoreDNS, Traefik, Node Feature Discovery |
 | [matrix](../workloads/namespace/matrix/default.nix) | Synapse, Element, synapse-admin |
 | [media](../workloads/namespace/media/default.nix) | Bazarr, Jellyfin, Jellyseerr/Seerr (`jellyseer/`), Prowlarr, qBittorrent, Radarr, Sonarr, NZBGet, RomM, Questarr, Sportarr |
@@ -153,10 +153,16 @@ Enabled state lives in [Engineer's node module](../nodes/engineer/default.nix).
 | [Hale](../common/hale.nix) | Enabled | Matrix gateway; Kubernetes get/list/watch without Secrets; media API actions are confirmation-gated by skills |
 | [MS Researcher](../common/ms-researcher.nix) | Disabled, including cron/MCP/Git sync | Mutable KB at `/var/lib/ms-researcher/kb`; preserved research workflow |
 | [KotH DM](../common/koth-dm.nix) | Disabled | Preserved campaign skills and character/dice/turn MCP tools |
-| [KB viewer](../workloads/namespace/knowledgebase/apps/ms-researcher-kb/helm.nix) | Independently imported | Polls GitLab `main` every 300s; publishes Logseq and raw `/kb/` files |
+| [KB viewer](../workloads/namespace/knowledgebase/apps/ms-researcher-kb/helm.nix) | Disabled (`workloads.msResearcherKb.enable = false`) | Zero replicas; Helm retains the repo PVC. No viewer, publisher, ingress or active monitor. |
+
+The KB HelmChart stays installed so k3s scales both containers to zero and
+Helm keeps `knowledgebase/ms-researcher-kb` (the repo PVC). Do not uninstall
+it or delete the namespace to pause publication. After disabling, if the old
+standalone LAN Service still reserves the IP, remove only `kube-system/ms-researcher-kb-lan`.
+When re-enabling the viewer, bump Kuma's `bootstrapVersion` so its monitor is recreated.
 
 Hermes is built by the flake's uv2nix overlay. Personas/skills are versioned;
-OAuth, sessions, campaign records and user profiles are mutable. The viewer
+OAuth, sessions, campaign records and user profiles are mutable. When enabled, the viewer
 publishes the full KB except `.git`; HTTP readiness does not prove fresh content.
 Check `.published-head`, `.published-at` and publisher logs. Review the
 [disabled-agent blockers](housekeeping-audit.md#before-re-enabling-agents) before

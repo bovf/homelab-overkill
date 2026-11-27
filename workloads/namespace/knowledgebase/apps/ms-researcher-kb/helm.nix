@@ -1,5 +1,16 @@
-{config, ...}: {
-  sops.secrets."hermes/ms_researcher_kb_git_ssh_key" = {};
+{
+  config,
+  lib,
+  ...
+}: let
+  enabled = config.workloads.msResearcherKb.enable;
+  replicas =
+    if enabled
+    then 1
+    else 0;
+  gitKey = "hermes/ms_researcher_kb_git_ssh_key";
+in {
+  sops.secrets.${gitKey} = lib.mkIf enabled {};
 
   sops.templates."helm/ms-researcher-kb.yaml" = {
     content = ''
@@ -21,6 +32,8 @@
 
           controllers:
             main:
+              # Keep the Helm release and repo PVC; removing an import does not stop a k3s workload.
+              replicas: ${toString replicas}
               containers:
                 main:
                   image:
@@ -143,6 +156,7 @@
 
           service:
             main:
+              enabled: ${lib.boolToString enabled}
               controller: main
               type: ClusterIP
               externalIPs:
@@ -156,6 +170,7 @@
 
           ingress:
             main:
+              enabled: ${lib.boolToString enabled}
               className: traefik
               annotations:
                 traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
@@ -190,8 +205,9 @@
                   publisher:
                     - path: /repo
             git-ssh-key:
+              enabled: ${lib.boolToString enabled}
               type: hostPath
-              hostPath: ${config.sops.secrets."hermes/ms_researcher_kb_git_ssh_key".path}
+              hostPath: "${lib.optionalString enabled config.sops.secrets.${gitKey}.path}"
               hostPathType: File
               advancedMounts:
                 main:

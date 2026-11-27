@@ -113,6 +113,7 @@ with lib; {
   #   hermes/ms_researcher_matrix_home_channel
   # Disabled after the Codex subscription was cancelled; keep the module and
   # config so the agent can be re-enabled later with a different provider.
+  workloads.msResearcherKb.enable = false;
   services.ms-researcher = {
     enable = false;
     agent = {

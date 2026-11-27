@@ -21,7 +21,17 @@
 # In-cluster Service URLs use the *Service* port (the tunnel-IP-side
 # port), NOT the pod-side targetPort. uptime-kuma exposes :8097
 # (pod listens on 3001), speedtest-tracker :8099 (pod on 80), etc.
-{config, ...}: let
+{
+  config,
+  lib,
+  ...
+}: let
+  kbShortcut = lib.optionalString config.workloads.msResearcherKb.enable ("- "
+    + builtins.toJSON {
+      title = "MS Researcher KB";
+      url = "https://${config.sops.placeholder."pangolin/resources/ms_kb/domain"}";
+      icon = "sh:logseq";
+    });
   prom = "http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090";
   amgr = "http://kube-prometheus-stack-alertmanager.monitoring.svc.cluster.local:9093";
   kuma = "http://uptime-kuma.monitoring.svc.cluster.local:8097";
@@ -337,9 +347,7 @@ in {
                             - title: SearXNG
                               url: https://${config.sops.placeholder."pangolin/resources/search/domain"}
                               icon: sh:searxng
-                            - title: MS Researcher KB
-                              url: https://${config.sops.placeholder."pangolin/resources/ms_kb/domain"}
-                              icon: sh:logseq
+                            ${kbShortcut}
 
                     # Media stays on Home: app shortcuts first, then status tabs.
                     - type: group
@@ -670,9 +678,7 @@ in {
                             - title: GitLab
                               url: https://${config.sops.placeholder."pangolin/resources/gitlab/domain"}
                               icon: si:gitlab
-                            - title: MS Researcher KB
-                              url: https://${config.sops.placeholder."pangolin/resources/ms_kb/domain"}
-                              icon: sh:logseq
+                            ${kbShortcut}
                             - title: SparkyFitness
                               url: https://${config.sops.placeholder."pangolin/resources/sparkyfitness/domain"}
                               icon: mdi:dumbbell
