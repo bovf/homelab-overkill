@@ -86,7 +86,7 @@ with lib; {
         export HERMES_HOME="$HOME/.hermes"
         mkdir -p "$HERMES_HOME"
         ${pkgs.hermes-agent}/bin/hermes config set model.provider openai-codex
-        ${pkgs.hermes-agent}/bin/hermes config set model.default gpt-5.6-luna
+        ${pkgs.hermes-agent}/bin/hermes config set model.default gpt-6-luna
         ${pkgs.hermes-agent}/bin/hermes config set model.openai_runtime auto
       '';
     };
