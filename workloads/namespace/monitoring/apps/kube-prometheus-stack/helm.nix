@@ -54,8 +54,8 @@
                 - ${config.sops.placeholder."pangolin/resources/alertmanager/domain"}
             alertmanagerSpec:
               image:
-                tag: v0.35.0
-                sha: 5f6e66c01bd610aef6dd671642a52eee775fd3a89bd8788ebada33efaf373d10
+                tag: v0.35.1
+                sha: 03d4e362b9948eee910802ddac55f9175b320862a2de1fdef5206c3213875a09
               # Makes the "View in Alertmanager" link in emails public.
               externalUrl: "https://${config.sops.placeholder."pangolin/resources/alertmanager/domain"}"
             config:
@@ -131,8 +131,8 @@
             deploymentStrategy:
               type: Recreate
             image:
-              tag: "13.3.1"
-              sha: 0615ec4fbd4072004b7d86b46ded63013a74b7d6eb1119273dd89e8fa25c13cf
+              tag: "13.3.2"
+              sha: 81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
             sidecar:
               image:
                 tag: 2.14.3
