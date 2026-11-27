@@ -25,7 +25,7 @@
                 main:
                   image:
                     repository: nginx
-                    tag: "1.31.8@sha256:c4d1df1ca40ef8cf932f19853f00eb0f81ffe5becda1256365bbf0a057060ffb"
+                    tag: "1.31.10@sha256:a786635fd3c7b9a57ea089ab1c0713e510f3b548b65fe699ce3d59e4a926b37e"
                     pullPolicy: IfNotPresent
                   probes:
                     liveness:
