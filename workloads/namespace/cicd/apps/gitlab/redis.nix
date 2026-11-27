@@ -149,7 +149,7 @@ in {
               {
                 # Redis metrics for Prometheus.
                 name = "metrics";
-                image = "docker.io/oliver006/redis_exporter:v1.96.0@sha256:3d57b9eb142a62ffc600063606a41cd471cd53d81bed10be5b56b3a8918f2c26";
+                image = "docker.io/oliver006/redis_exporter:v1.99.0@sha256:2c0cdc2452096b5af460d870e72fa6ee2ebb971780f443a616885685d2c0ebad";
                 env = [
                   {
                     name = "REDIS_ADDR";
