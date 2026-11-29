@@ -44,10 +44,23 @@ with lib; let
     inherit config lib instances;
   };
 
-  blueprintYaml = ''
-        public-resources:
-    ${blueprint.resourcesYaml resourcesList}
-  '';
+  inherit (config.workloads) pangolinPrivateResources pangolinPrivateSites;
+  placeholder = key: config.sops.placeholder.${key};
+  privateResources =
+    mapAttrs (_: r: {
+      inherit (r) name destination alias enabled;
+      mode = "host";
+      sites = [(placeholder pangolinPrivateSites.${r.site})];
+      machines = map placeholder r.machineIdKeys;
+      "tcp-ports" = toString r.tcpPort;
+      "udp-ports" = ""; # Omission would allow ALL UDP ports in Pangolin 1.27.
+      "disable-icmp" = true;
+    })
+    pangolinPrivateResources;
+
+  blueprintYaml =
+    "public-resources:\n${blueprint.resourcesYaml resourcesList}\n"
+    + optionalString (privateResources != {}) ("private-resources: " + builtins.toJSON privateResources + "\n");
 
   blueprintPath = "/etc/pangolin-kwg/blueprint.yaml";
 

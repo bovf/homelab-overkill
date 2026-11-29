@@ -3,6 +3,7 @@ with lib; {
   imports = [
     ./namespace
     ./lib/lan-services.nix
+    ./lib/private-resources.nix
   ];
 
   options.workloads = {

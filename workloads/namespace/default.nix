@@ -15,6 +15,7 @@
     ./matrix
     ./media
     ./monitoring
+    ./pangolin
     ./proxy
     ./surveillance
   ];
