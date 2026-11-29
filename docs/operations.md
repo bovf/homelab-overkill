@@ -108,6 +108,25 @@ keys must exist before activation; adding public recipients alone is insufficien
 SOPS replacement is not full credential rotation: database accounts, completed
 bootstrap Jobs, app restarts and external permissions may need coordinated work.
 
+## Homelab Newt sites
+
+Engineer runs `homelab-private` and `homelab-public` in the `pangolin` namespace.
+For each site, store `endpoint`, `newt_id`, `newt_secret` and `site_id` under
+`pangolin/instances/<site>` in [Bitwarden/SOPS](#secrets). Use **Credentials → ID**
+for `newt_id` and **General → Identifier** for `site_id`. After deploying Engineer,
+check `kubectl -n pangolin get pods -L newt.instance` and confirm both sites are connected in Pangolin.
+
+## Remote Pi private relay
+
+- **Access:** Pangolin Admins have access through `homelab-private`. To grant a machine,
+  store its **Machines → Identifier** in SOPS, add the key path to
+  `workloads.remotePiRelay.machineIdKeys` on Engineer, and redeploy.
+- **Connect:** Enable Pangolin’s DNS alias override on each device. Check that
+  `curl -fsS https://pi-relay.<base-domain>/health` returns `OK`. Set that base URL
+  (without `/health`) in Remote Pi, restart the relay connection, and verify a message reaches the other PC.
+- **Pause:** Set `workloads.pangolinPrivateResources.remote-pi.enabled = false;` and
+  redeploy. Clearing machine grants alone leaves Admin access. Retain the relay PVC to preserve mesh membership.
+
 ## Install a new machine
 
 **Destructive: partitions disks, installs NixOS and reboots. The wrapper has no

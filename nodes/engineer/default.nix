@@ -49,6 +49,14 @@ with lib; {
   workloads.enable = true;
   infrastructure.enable = true;
 
+  workloads.homelabNewt.private.enable = true;
+  workloads.homelabNewt.public.enable = true;
+  workloads.remotePiRelay = {
+    enable = true;
+    # SOPS paths to enrolled Pangolin machine identifiers, not login credentials.
+    machineIdKeys = [];
+  };
+
   # Native administrator bootstrap completed; restrict trusted proxy sources.
   workloads.questarr = {
     publish = true;

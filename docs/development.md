@@ -14,6 +14,7 @@ Follow the neighboring app rather than introducing a new deployment mechanism.
 | `secret.nix` / `sops.secrets` | Runtime credential/domain declarations and Kubernetes Secrets |
 | `middleware.nix` | App-specific Traefik headers/behavior; not automatically authentication |
 | `pangolin-blueprint.nix` | Public exposure, SSO choice, WG backend port, optional LAN IP |
+| `workloads.pangolinPrivateResources.<key>` | Private Newt route: destination, DNS alias, TCP port and SOPS key paths for machine grants. |
 | `local-dns.nix` | LAN A record aggregated into Pi-hole |
 | `uptime.nix` | Monitor declaration aggregated into Kuma |
 | `external-services.nix` | Sibling tunnel Service when a chart does not propagate `externalIPs` |
@@ -54,7 +55,7 @@ uninstaller. Do not delete PVCs simply because their source import disappeared.
 ## Checks
 
 Run from the repository root. Non-live checks below require cached locked Nix
-inputs/tools for `--offline`; Python checks also require Python 3, and Glance/Attic/GitLab
+inputs/tools for `--offline`; Python checks also require Python 3, and Glance/Attic/GitLab/Remote Pi
 checks require `yq` (Go implementation). They do not require secret decryption.
 
 ```bash
@@ -72,10 +73,12 @@ reboots or store pruning; Attic's HTTP fixture binds only to loopback):
 ```bash
 nix eval --offline --no-write-lock-file --impure --file nix/apps/check-heavy-ssh.nix
 nix eval --offline --no-write-lock-file --impure --file nix/apps/check-pangolin.nix
+nix eval --offline --no-write-lock-file --impure --file nix/apps/check-homelab-newt.nix
 nix eval --offline --no-write-lock-file --file nix/apps/check-ncps.nix
 python3 -B nix/apps/check-deploy.py
 python3 -B nix/apps/check-attic-cache.py
 python3 -B nix/apps/check-gitlab.py
+python3 -B nix/apps/check-remote-pi.py
 bash nix/apps/check-kubeconfig.sh
 bash nix/apps/check-store-cleanup.sh
 python3 -B workloads/namespace/dashboard/apps/glance/check.py

@@ -43,7 +43,7 @@ applications; it does not deploy the Nix-defined stack.
 | Media | Jellyfin, Sonarr, Radarr, Sportarr, Prowlarr, Bazarr, Jellyseerr/Seerr, qBittorrent, NZBGet, RomM, Questarr |
 | Monitoring | Prometheus, Grafana, Alertmanager, Loki, Alloy, Uptime Kuma, hardware/storage/version exporters |
 | Daily use | Matrix/Element, Homarr, Glance, SearXNG, ezBookkeeping, SparkyFitness, blog, camera |
-| Platform | MetalLB, Pi-hole, cert-manager, Intel GPU plugins, Attic, ncps, Squid |
+| Platform | MetalLB, Pi-hole, cert-manager, Intel GPU plugins, Attic, ncps, Squid, Remote Pi |
 
 These are declarations, not health claims. Public access is a separate flag from
 workload deployment and LAN access. **Hale is enabled; MS Researcher and KotH DM
