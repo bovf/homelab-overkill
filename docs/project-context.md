@@ -63,7 +63,7 @@ these directories. Each namespace's `default.nix` lists its app imports.
 | [media](../workloads/namespace/media/default.nix) | Bazarr, Jellyfin, Jellyseerr/Seerr (`jellyseer/`), Prowlarr, qBittorrent, Radarr, Sonarr, NZBGet, RomM, Questarr, Sportarr |
 | [monitoring](../workloads/namespace/monitoring/default.nix) | kube-prometheus-stack, dashboards, Loki, Alloy, renderer, GPU/PVC exporters, version-checker, Nova, Kuma, speedtest-tracker |
 | [pangolin](../workloads/namespace/pangolin/default.nix) | Independent opt-in `homelab-private` and `homelab-public` Newt sites; separate from CI Newt |
-| [proxy](../workloads/namespace/proxy/default.nix) | Attic, ncps, Squid, [Remote Pi private relay](operations.md#remote-pi-private-relay) |
+| [proxy](../workloads/namespace/proxy/default.nix) | Attic, ncps, Squid, Remote Pi |
 | [surveillance](../workloads/namespace/surveillance/default.nix) | go2rtc |
 
 MetalLB is under `infrastructure`; Hale's observer creates the additional

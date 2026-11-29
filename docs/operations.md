@@ -110,105 +110,22 @@ bootstrap Jobs, app restarts and external permissions may need coordinated work.
 
 ## Homelab Newt sites
 
-Both connectors run in the `pangolin` k3s namespace on **Engineer**. Each has
-its own Pangolin site identity, HelmChart and credential Secret. Engineer
-enables both connectors; each uses only its own credentials.
-
-| Site | Enable option | Intended traffic |
-| --- | --- | --- |
-| `homelab-private` | `workloads.homelabNewt.private.enable` | Enrolled clients; Remote Pi pilot first. Not registered in the public blueprint renderer. |
-| `homelab-public` | `workloads.homelabNewt.public.enable` | Future public proxy resources. Private client connections disabled. No current workload targets this site. |
-
-1. Create separate `homelab-private` and `homelab-public` Newt sites in Pangolin,
-   with no initial targets or machine grants. Do not start the generated `sudo nix run` command
-   on Engineer: the pod will own that identity. Never put a site secret into a
-   command line, Git or a Nix expression.
-2. Follow [Secrets](#secrets) to populate `endpoint`, `newt_id`, `newt_secret`
-   and `site_id` under `pangolin/instances/homelab-private` in Bitwarden/SOPS.
-   Copy `newt_id` from **Credentials → ID** and `site_id` from **Sites → homelab-private
-   → General → Identifier** after creation. The pod needs only the first three
-   fields; the host blueprint sync uses the private site identifier.
-   When provisioning `homelab-public`, use the same four fields under
-   `pangolin/instances/homelab-public` with that site's own credentials and identifier.
-3. Set only the selected enable option to `true` in
-   [Engineer's node config](../nodes/engineer/default.nix). Evaluate/build and
-   deploy Engineer during an approved window. The `pangolin` namespace is always
-   declared, like `proxy`. The flags control only the sites and their credentials.
-   Each Newt HelmChart also sets `createNamespace: true` so a first install does
-   not depend on k3s applying the Namespace manifest before the Helm job.
-4. Check `kubectl -n kube-system get helmchart newt-homelab-private newt-homelab-public`,
-   `kubectl -n pangolin get pods -L newt.instance`, and that both sites show
-   connected in Pangolin. The connector alone grants
-   no access. See [Remote Pi](#remote-pi-private-relay) for machine enrollment.
-
-Keep CI on `cicd-gitops` and Jellyfin on `engineer-kernel`. To retire one
-connector, revoke its site access, disable only its option and deploy. Verify
-its HelmChart/release and namespaced Secret are removed; manifest symlink
-cleanup does **not** uninstall live objects. Do not delete the shared namespace.
+Engineer runs `homelab-private` and `homelab-public` in the `pangolin` namespace.
+For each site, store `endpoint`, `newt_id`, `newt_secret` and `site_id` under
+`pangolin/instances/<site>` in [Bitwarden/SOPS](#secrets). Use **Credentials → ID**
+for `newt_id` and **General → Identifier** for `site_id`. After deploying Engineer,
+check `kubectl -n pangolin get pods -L newt.instance` and confirm both sites are connected in Pangolin.
 
 ## Remote Pi private relay
 
-Engineer declares [one relay](../workloads/namespace/proxy/apps/remote-pi-relay/default.nix)
-and a private **host** resource keyed `remote-pi`. The initial blueprint registers
-it **enabled** for the built-in Admin role, with no machine grants. The host activation sync owns both public
-and private declarations. Verify the existing public routes in the same apply;
-do not send a second partial blueprint or maintain this resource by hand.
-
-1. After deploying, verify the Newt site above, then
-   `kubectl -n proxy get certificate/remote-pi-relay pvc/remote-pi-relay` and
-   `kubectl -n proxy rollout status deploy/remote-pi-relay`. The relay PVC should
-   be bound and its Certificate Ready. On Engineer check
-   `systemctl status pangolin-kwg-blueprint-sync.service`; in Pangolin confirm
-   **Private Resources → Remote Pi relay** is enabled and attached only to
-   `homelab-private`. A successful Nix activation alone does not prove sync.
-2. Enroll one Pangolin **machine client per PC** and protect each client's own
-   enrollment secret on that PC. Put the two **Machines → Identifier** values
-   (not their IDs/secrets for login, and not Remote Pi public keys) in Bitwarden/SOPS.
-   After syncing those values, replace the empty list in `nodes/engineer/default.nix`, e.g.:
-
-   ```nix
-   workloads.remotePiRelay.machineIdKeys = [
-     "pangolin/machines/pi-a/identifier"
-     "pangolin/machines/pi-b/identifier"
-   ];
-   ```
-
-   These are example **key paths**, not credentials. The module declares just
-   those SOPS keys. Rebuild/deploy, then verify the resource is enabled, both
-   intended machines are assigned, TCP is limited to 443, and UDP and ICMP
-   are off. Upstream Pangolin also retains its built-in Admin role.
-3. With alias resolution enabled on each client, check
-   `curl --fail https://pi-relay.<base-domain>/health` returns `OK` with a
-   trusted certificate. The alias uses the existing `admin/base_domain` value;
-   DNS-01 issues a dedicated cert (the name appears in certificate transparency).
-   No public A record, Ingress, VPS ACME key sync or MetalLB IP is required.
-   Verify the relay is **unreachable** off VPN and from an enrolled, unassigned
-   non-admin client. The [private blueprint](../workloads/namespace/proxy/apps/remote-pi-relay/pangolin-blueprint.nix)
-   owns the alias; there is no Pi-hole record or Traefik middleware because the
-   relay has no LAN ingress. Only private Newt pods may reach the relay on 8443.
-   [Uptime Kuma](../workloads/namespace/proxy/apps/remote-pi-relay/uptime.nix) uses
-   a separate cluster-only listener on 8081 that proxies only `/health`; it cannot
-   pair devices or reach mesh routes. The monitor appears under **Private** on the
-   existing Kuma status page. Its green status is not a VPN, TLS or pairing test.
-   Confirm NetworkPolicy enforcement on the running cluster.
-4. On each Remote Pi 0.7.0 client save the **previous** effective URL, then
-   `/remote-pi relay url https://pi-relay.<base-domain>`, `/remote-pi relay stop`,
-   `/remote-pi relay start` and `/remote-pi config`. An environment override
-   (`REMOTE_PI_RELAY`) takes precedence. Ensure the Owner-signed mesh listing both
-   PCs has been published to **this** relay (the old relay's database is not
-   migrated). If using a pairing app, it too needs an authorized private path.
-   Discover the remote peer with `list_peers`, send a fresh unicast each way and
-   require `received`. Repeat after a pod restart. A healthy HTTPS probe is not
-   a message-delivery test.
-
-**Rollback:** clearing `machineIdKeys` revokes machine grants but leaves Admin access.
-To pause the route as well, set `workloads.pangolinPrivateResources.remote-pi.enabled = false;`,
-apply and verify it is disabled **before** removing both the workload and its override. Restore the clients' old URLs.
-If retiring the service, disable `workloads.remotePiRelay.enable`, reconcile
-remaining k3s/Pangolin objects explicitly, and retain the PVC. Back up the
-SQLite membership database using a consistent snapshot or stopped writer;
-it stores authorization metadata, not message history. The relay operator
-is in the trust path; transport TLS is not end-to-end encryption.
+- **Access:** Pangolin Admins have access through `homelab-private`. To grant a machine,
+  store its **Machines → Identifier** in SOPS, add the key path to
+  `workloads.remotePiRelay.machineIdKeys` on Engineer, and redeploy.
+- **Connect:** Enable Pangolin’s DNS alias override on each device. Check that
+  `curl -fsS https://pi-relay.<base-domain>/health` returns `OK`. Set that base URL
+  (without `/health`) in Remote Pi, restart the relay connection, and verify a message reaches the other PC.
+- **Pause:** Set `workloads.pangolinPrivateResources.remote-pi.enabled = false;` and
+  redeploy. Clearing machine grants alone leaves Admin access. Retain the relay PVC to preserve mesh membership.
 
 ## Install a new machine
 

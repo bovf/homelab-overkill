@@ -14,7 +14,7 @@ Follow the neighboring app rather than introducing a new deployment mechanism.
 | `secret.nix` / `sops.secrets` | Runtime credential/domain declarations and Kubernetes Secrets |
 | `middleware.nix` | App-specific Traefik headers/behavior; not automatically authentication |
 | `pangolin-blueprint.nix` | Public exposure, SSO choice, WG backend port, optional LAN IP |
-| `workloads.pangolinPrivateResources.<key>` | Private host via an enabled Newt site; see the [Remote Pi blueprint](../workloads/namespace/proxy/apps/remote-pi-relay/pangolin-blueprint.nix). Set the destination, alias, TCP port and machine Identifier key paths. This does not generate public ingress, LAN DNS or a load balancer. |
+| `workloads.pangolinPrivateResources.<key>` | Private Newt route: destination, DNS alias, TCP port and SOPS key paths for machine grants. |
 | `local-dns.nix` | LAN A record aggregated into Pi-hole |
 | `uptime.nix` | Monitor declaration aggregated into Kuma |
 | `external-services.nix` | Sibling tunnel Service when a chart does not propagate `externalIPs` |
