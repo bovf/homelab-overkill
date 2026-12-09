@@ -13,9 +13,9 @@
       targetNamespace = "intel-device-plugins";
       createNamespace = false;
       valuesContent = ''
-        # The 0.37.1 chart predates the 0.37.2 plugin images.
+        # Keep the Helm chart and CRDs unchanged when updating the plugin image.
         image:
-          tag: "0.37.2"
+          tag: "0.37.3@sha256:020e26fc01a9f22431af8e51b97506767a32f7e50599057546611d8399a0b28b"
         sharedDevNum: 2
       '';
     };
