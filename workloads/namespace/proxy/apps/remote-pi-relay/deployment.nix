@@ -36,6 +36,8 @@ in {
         selector.matchLabels.app = name;
         template = {
           metadata.labels.app = name;
+          # Docker Hub's legacy v1.0.x tags predate the relay's mesh API.
+          metadata.annotations."pin-major.version-checker.io/relay" = "0";
           spec = {
             automountServiceAccountToken = false;
             securityContext = {
