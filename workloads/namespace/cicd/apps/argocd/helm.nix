@@ -20,7 +20,7 @@
               # single-node networking behavior during the upgrade.
               create: false
             image:
-              tag: v3.6.3@sha256:f2e45010dbd6aeff01b845d212b436b2d8e7f44d90d437274906c2ab21e59e0d
+              tag: v3.6.4@sha256:49f36ec5292e8009ef43e6404bdc123d59c0d52f992f9a6c9ec85e011a735121
 
           configs:
             params:
@@ -53,7 +53,7 @@
           controller:
             replicas: 1
             image:
-              tag: v3.6.3@sha256:f2e45010dbd6aeff01b845d212b436b2d8e7f44d90d437274906c2ab21e59e0d
+              tag: v3.6.4@sha256:49f36ec5292e8009ef43e6404bdc123d59c0d52f992f9a6c9ec85e011a735121
             extraArgs:
               - --repo-server-timeout-seconds=180
             resources:
