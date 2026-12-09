@@ -53,6 +53,7 @@ with lib; {
   workloads.homelabNewt.public.enable = true;
   workloads.remotePiRelay = {
     enable = true;
+    lanIP = "192.168.2.24";
     # SOPS paths to enrolled Pangolin machine identifiers, not login credentials.
     machineIdKeys = [];
   };

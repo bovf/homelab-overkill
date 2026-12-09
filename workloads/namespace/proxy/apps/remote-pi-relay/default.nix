@@ -5,15 +5,23 @@
 }: let
   name = "remote-pi-relay";
   namespace = "proxy";
+  cfg = config.workloads.remotePiRelay;
+  lanCidr = "192.168.1.0/24";
 in {
   imports = [
     ./deployment.nix
+    ./local-dns.nix
     ./pangolin-blueprint.nix
     ./uptime.nix
   ];
 
   options.workloads.remotePiRelay = {
     enable = lib.mkEnableOption "the private Remote Pi WebSocket relay";
+    lanIP = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      description = "MetalLB IPv4 address for direct home LAN HTTPS; null keeps the relay Pangolin-only.";
+    };
     machineIdKeys = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [];
@@ -21,7 +29,7 @@ in {
     };
   };
 
-  config = lib.mkIf config.workloads.remotePiRelay.enable {
+  config = lib.mkIf cfg.enable {
     # The private DNS alias and certificate SAN must agree. DNS-01 needs no
     # public A record, HTTP ingress, or copy of the cluster wildcard key.
     sops.templates."proxy/remote-pi-cert.yaml" = {
@@ -64,6 +72,33 @@ in {
           ];
         };
       };
+      remote-pi-lan-service = lib.mkIf (cfg.lanIP != null) {
+        content = {
+          apiVersion = "v1";
+          kind = "Service";
+          metadata = {
+            name = "${name}-lan";
+            inherit namespace;
+          };
+          spec = {
+            type = "LoadBalancer";
+            loadBalancerIP = cfg.lanIP;
+            loadBalancerSourceRanges = [lanCidr];
+            # Preserve the LAN client IP for the pod's NetworkPolicy.
+            externalTrafficPolicy = "Local";
+            allocateLoadBalancerNodePorts = false;
+            selector.app = name;
+            ports = [
+              {
+                name = "https";
+                protocol = "TCP";
+                port = 443;
+                targetPort = "https";
+              }
+            ];
+          };
+        };
+      };
       remote-pi-policy.content = {
         apiVersion = "networking.k8s.io/v1";
         kind = "NetworkPolicy";
@@ -73,12 +108,14 @@ in {
           policyTypes = ["Ingress"];
           ingress = [
             {
-              from = [
-                {
-                  namespaceSelector.matchLabels."kubernetes.io/metadata.name" = "pangolin";
-                  podSelector.matchLabels."newt.instance" = "homelab-private";
-                }
-              ];
+              from =
+                [
+                  {
+                    namespaceSelector.matchLabels."kubernetes.io/metadata.name" = "pangolin";
+                    podSelector.matchLabels."newt.instance" = "homelab-private";
+                  }
+                ]
+                ++ lib.optional (cfg.lanIP != null) {ipBlock.cidr = lanCidr;};
               ports = [
                 {
                   protocol = "TCP";

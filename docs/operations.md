@@ -118,14 +118,16 @@ check `kubectl -n pangolin get pods -L newt.instance` and confirm both sites are
 
 ## Remote Pi private relay
 
-- **Access:** Pangolin Admins have access through `homelab-private`. To grant a machine,
-  store its **Machines → Identifier** in SOPS, add the key path to
-  `workloads.remotePiRelay.machineIdKeys` on Engineer, and redeploy.
-- **Connect:** Enable Pangolin’s DNS alias override on each device. Check that
-  `curl -fsS https://pi-relay.<base-domain>/health` returns `OK`. Set that base URL
-  (without `/health`) in Remote Pi, restart the relay connection, and verify a message reaches the other PC.
-- **Pause:** Set `workloads.pangolinPrivateResources.remote-pi.enabled = false;` and
-  redeploy. Clearing machine grants alone leaves Admin access. Retain the relay PVC to preserve mesh membership.
+- **LAN:** With Pangolin disconnected, clients on `192.168.1.0/24` using Pi-hole
+  resolve `pi-relay.<base-domain>` to `192.168.2.24`. HTTPS goes straight to the
+  relay; no Pangolin grant is checked. Remote Pi pairing is still required.
+- **Off LAN:** Connect to `homelab-private` with DNS alias override enabled. Admins
+  have access; grant other machines via `workloads.remotePiRelay.machineIdKeys` on Engineer.
+- **Check:** `curl -fsS https://pi-relay.<base-domain>/health` should return `OK`.
+  Use that URL without `/health` in Remote Pi. Do not forward the LAN port from the WAN.
+- **Pause:** Set `workloads.remotePiRelay.lanIP = null;` to withdraw LAN access and
+  `workloads.pangolinPrivateResources.remote-pi.enabled = false;` to pause off-LAN access.
+  After deploying, remove any stale `remote-pi-relay-lan` Service in `proxy`; retain the PVC.
 
 ## Install a new machine
 

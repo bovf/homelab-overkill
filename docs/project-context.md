@@ -77,7 +77,7 @@ MetalLB is under `infrastructure`; Hale's observer creates the additional
 | --- | --- | --- |
 | Public HTTP/TCP | VPS → Basic WireGuard → `100.89.128.16:<service-port>` → backend | [Blueprint sync](../infrastructure/pangolin-kwg/blueprint.nix) |
 | LAN HTTP | Pi-hole A record → dedicated MetalLB IP → Traefik Host routing → backend | [LAN Service generator](../workloads/lib/lan-services.nix) |
-| Private Remote Pi | Granted Pangolin machine → private Newt site → ClusterIP:443 → TLS sidecar → relay | [Relay and policy](../workloads/namespace/proxy/apps/remote-pi-relay/default.nix) |
+| Remote Pi HTTPS | Home LAN → Pi-hole → MetalLB → relay TLS; off LAN → private Newt site → ClusterIP → relay TLS | [Relay and policy](../workloads/namespace/proxy/apps/remote-pi-relay/default.nix) |
 | Matrix calls | HTTPS signaling on VPS; direct media TCP 7881 / UDP 50000 | [LiveKit configuration](../nodes/pangolin/element-call.nix) |
 
 All currently declared **public** Pangolin resources set `viaKernelWg = true`; its option
@@ -104,8 +104,8 @@ separate hourly labeled-ConfigMap aggregation path for CI-managed services.
 The [homelab Newt connectors](../workloads/namespace/pangolin/apps/newt/default.nix)
 are independently gated: `homelab-private` for enrolled clients and
 `homelab-public` for future public proxy resources. Both connectors are enabled
-on Engineer. The same host sync enables Remote Pi only on `homelab-private`;
-Pangolin Admins have access, and machine grants are configured separately. Keep Jellyfin on `engineer-kernel` until an
+on Engineer. Remote Pi uses `homelab-private` for remote access; its direct LAN
+listener does not check Pangolin grants. Keep Jellyfin on `engineer-kernel` until an
 off-LAN 4K direct-play comparison passes: the previous Newt deployment recorded
 ~7 Mbps at a 200m CPU limit (`f2b554f`), not a fixed Newt bitrate ceiling.
 See [homelab site provisioning](operations.md#homelab-newt-sites).
