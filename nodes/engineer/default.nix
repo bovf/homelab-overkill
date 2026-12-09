@@ -54,6 +54,7 @@ with lib; {
   workloads.remotePiRelay = {
     enable = true;
     lanIP = "192.168.2.24";
+    allowSquid = true;
     # SOPS paths to enrolled Pangolin machine identifiers, not login credentials.
     machineIdKeys = [];
   };

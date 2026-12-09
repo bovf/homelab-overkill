@@ -123,11 +123,23 @@ check `kubectl -n pangolin get pods -L newt.instance` and confirm both sites are
   relay; no Pangolin grant is checked. Remote Pi pairing is still required.
 - **Off LAN:** Connect to `homelab-private` with DNS alias override enabled. Admins
   have access; grant other machines via `workloads.remotePiRelay.machineIdKeys` on Engineer.
+- **Squid:** `workloads.remotePiRelay.allowSquid` routes proxy requests to the relay’s
+  internal Service instead of the LAN IP. Anyone who can use Squid can reach the
+  relay through it; Remote Pi authentication still applies. From WSL with the
+  proxy on, check for `CONNECT=200 HTTPS=200`, then confirm a fresh Pi session sees
+  its remote peers:
+
+  ```bash
+  curl -fsS -w '\nCONNECT=%{http_connect} HTTPS=%{http_code}\n' https://pi-relay.dobryops.com/health
+  ```
+
 - **Check:** `curl -fsS https://pi-relay.<base-domain>/health` should return `OK`.
   Use that URL without `/health` in Remote Pi. Do not forward the LAN port from the WAN.
 - **Pause:** Set `workloads.remotePiRelay.lanIP = null;` to withdraw LAN access and
   `workloads.pangolinPrivateResources.remote-pi.enabled = false;` to pause off-LAN access.
-  After deploying, remove any stale `remote-pi-relay-lan` Service in `proxy`; retain the PVC.
+  Set `workloads.remotePiRelay.allowSquid = false;` to revoke the Squid path.
+  If disabling LAN access, remove any stale `remote-pi-relay-lan` Service in `proxy`
+  after deploying; retain the PVC.
 
 ## Install a new machine
 

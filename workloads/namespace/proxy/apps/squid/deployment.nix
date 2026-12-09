@@ -1,5 +1,10 @@
-{...}: {
-  services.k3s.manifests.squid-deployment.content = {
+{
+  config,
+  lib,
+  ...
+}: let
+  relay = config.workloads.remotePiRelay;
+  deployment = {
     apiVersion = "apps/v1";
     kind = "Deployment";
     metadata = {
@@ -13,6 +18,11 @@
       template = {
         metadata.labels.app = "squid";
         spec = {
+          # Avoid the LAN VIP source-range check; keep the HTTPS name and SNI.
+          hostAliases = lib.optional (relay.enable && relay.allowSquid) {
+            ip = config.services.k3s.manifests.remote-pi-service.content.spec.clusterIP;
+            hostnames = [config.workloads.pangolinPrivateResources.remote-pi.alias];
+          };
           securityContext.runAsUser = 13; # proxy user in ubuntu/squid image
           containers = [
             {
@@ -52,5 +62,11 @@
         };
       };
     };
+  };
+in {
+  # Keep the existing AddOn filename; SOPS renders the relay alias at activation.
+  sops.templates."proxy/squid-deployment.yaml" = {
+    path = "/var/lib/rancher/k3s/server/manifests/squid-deployment.yaml";
+    content = builtins.toJSON deployment;
   };
 }

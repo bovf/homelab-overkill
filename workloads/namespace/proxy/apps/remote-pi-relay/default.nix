@@ -20,8 +20,9 @@ in {
     lanIP = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
-      description = "MetalLB IPv4 address for direct home LAN HTTPS; null keeps the relay Pangolin-only.";
+      description = "MetalLB IPv4 address for direct home LAN HTTPS, or null to disable it.";
     };
+    allowSquid = lib.mkEnableOption "relay HTTPS via the homelab Squid proxy";
     machineIdKeys = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [];
@@ -57,6 +58,8 @@ in {
         metadata = {inherit name namespace;};
         spec = {
           type = "ClusterIP";
+          # Keep the existing Service IP stable for Squid's pod-local hostname mapping.
+          clusterIP = "10.43.248.240";
           selector.app = name;
           ports = [
             {
@@ -115,7 +118,8 @@ in {
                     podSelector.matchLabels."newt.instance" = "homelab-private";
                   }
                 ]
-                ++ lib.optional (cfg.lanIP != null) {ipBlock.cidr = lanCidr;};
+                ++ lib.optional (cfg.lanIP != null) {ipBlock.cidr = lanCidr;}
+                ++ lib.optional cfg.allowSquid {podSelector.matchLabels.app = "squid";};
               ports = [
                 {
                   protocol = "TCP";
